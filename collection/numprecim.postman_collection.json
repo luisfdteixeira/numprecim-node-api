@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "6f1c2e52-8f1e-4d5f-9f7e-9f0b8f1e2000",
     "name": "NumPrecim API",
-    "description": "Rotas da numprecim-node-api.\n\nAntes de testar, configure as variáveis da collection:\n- `baseUrl` — padrão http://localhost:3000\n- `idToken` — cole um ID Token do Firebase (Authorization: Bearer herdado por todas as rotas)\n- `cronSecret` — valor do CRON_SECRET no .env (para o job de preços)\n- `productId` — preenchido automaticamente ao criar/listar produtos",
+    "description": "Rotas da numprecim-node-api.\n\nAntes de testar, configure as variáveis da collection:\n- `baseUrl` — padrão http://localhost:3000\n- `firebaseWebApiKey` — Web API Key do Firebase Console → Configurações do projeto → Geral\n- `firebaseEmail` / `firebasePassword` — usuário de teste (provider Email/Password habilitado no Firebase)\n- `idToken` — preenchido automaticamente pela pasta 'Firebase Auth' ao logar (Authorization: Bearer herdado por todas as rotas)\n- `cronSecret` — valor do CRON_SECRET no .env (para o job de preços)\n- `productId` — preenchido automaticamente ao criar/listar produtos",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -13,7 +13,10 @@
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000" },
-    { "key": "idToken", "value": "COLE_SEU_ID_TOKEN_DO_FIREBASE_AQUI" },
+    { "key": "firebaseWebApiKey", "value": "SUA_WEB_API_KEY_DO_FIREBASE_AQUI" },
+    { "key": "firebaseEmail", "value": "teste@exemplo.com" },
+    { "key": "firebasePassword", "value": "senha-de-teste-123" },
+    { "key": "idToken", "value": "RODAR_PASTA_FIREBASE_AUTH_PARA_GERAR" },
     { "key": "cronSecret", "value": "SEU_CRON_SECRET_AQUI" },
     { "key": "productId", "value": "" },
     { "key": "days", "value": "90" }
@@ -31,6 +34,91 @@
               "raw": "{{baseUrl}}/health",
               "host": ["{{baseUrl}}"],
               "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Firebase Auth (gerar idToken)",
+      "item": [
+        {
+          "name": "POST signUp (criar usuário de teste)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('idToken', pm.response.json().idToken);",
+                  "  console.log('Usuário criado e idToken salvo na variável ✓');",
+                  "} else {",
+                  "  console.log('Falha no signUp: ' + pm.response.text());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={{firebaseWebApiKey}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signUp"],
+              "query": [
+                { "key": "key", "value": "{{firebaseWebApiKey}}" }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{firebaseEmail}}\",\n  \"password\": \"{{firebasePassword}}\",\n  \"returnSecureToken\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "POST signInWithPassword (logar e gerar idToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('idToken', pm.response.json().idToken);",
+                  "  console.log('idToken salvo na variável da collection ✓');",
+                  "} else {",
+                  "  console.log('Falha no login: ' + pm.response.text());",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{firebaseWebApiKey}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signInWithPassword"],
+              "query": [
+                { "key": "key", "value": "{{firebaseWebApiKey}}" }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{firebaseEmail}}\",\n  \"password\": \"{{firebasePassword}}\",\n  \"returnSecureToken\": true\n}",
+              "options": { "raw": { "language": "json" } }
             }
           }
         }

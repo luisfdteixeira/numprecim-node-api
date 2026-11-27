@@ -48,3 +48,11 @@ CREATE TABLE push_subscriptions (
 );
 
 CREATE INDEX idx_push_subscriptions_user ON push_subscriptions(user_id);
+
+-- RLS: o app NÃO usa a Data API do Supabase (backend Fastify conecta como `postgres`,
+-- que bypassa RLS; authz por usuário é feita na API via firebaseUid).
+-- RLS ligado (sem policies) fecha o acesso REST via anon/authenticated.
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE price_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
