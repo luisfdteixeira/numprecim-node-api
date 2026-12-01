@@ -1,8 +1,8 @@
 -- numprecim-node-api — schema (Supabase / PostgreSQL)
 
--- users.id = Firebase uid (string), garantindo consistência Firebase ↔ Supabase.
+
 CREATE TABLE users (
-    id VARCHAR(128) PRIMARY KEY,
+    id VARCHAR(128) PRIMARY KEY, --firebase id
     email VARCHAR(255) UNIQUE NOT NULL,
     name VARCHAR(255),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
